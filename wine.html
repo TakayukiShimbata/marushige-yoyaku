@@ -52,11 +52,12 @@ textarea{min-height:80px;resize:vertical}
 .err{color:#c0392b;font-size:14px;margin:10px 0 0}
 .wine{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--rule)}
 .wine span{font-size:16px}
+.wine small{display:block;font-size:13px;color:var(--sub)}
 .wine select{width:92px}
 .times{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .tbtn{height:44px;border:1px solid var(--rule);border-radius:10px;background:var(--bg);font-size:15px;cursor:pointer}
 .tbtn.on{background:var(--wine);color:#fff;border-color:var(--wine)}
-.total{font-size:14px;color:var(--sub);margin:8px 0 0;text-align:right}
+.total{font-size:16px;font-weight:700;margin:10px 0 0;text-align:right}
 .sum{background:var(--cell);border-radius:12px;padding:12px 14px;white-space:pre-wrap;font-size:15px;margin:12px 0 0}
 </style>
 </head>
@@ -64,6 +65,7 @@ textarea{min-height:80px;resize:vertical}
 <div class="wrap">
   <header class="head">
     <h1 id="shop">ワインの店頭受取</h1>
+    <p>前日までのご予約をお願いいたします</p>
   </header>
   <section class="cal">
     <div class="nav">
@@ -83,7 +85,7 @@ textarea{min-height:80px;resize:vertical}
       <input id="name" autocomplete="name" maxlength="40" placeholder="例：山田 花子">
       <label>ワインと本数</label>
       <div id="wines"></div>
-      <p class="total" id="total">合計 0本</p>
+      <p class="total" id="total">合計 0本　0円（税込）</p>
       <label>受け取り時間</label>
       <div class="times" id="times"></div>
       <label for="note">備考</label>
@@ -105,7 +107,8 @@ textarea{min-height:80px;resize:vertical}
 const API = 'https://script.google.com/macros/s/AKfycbzcCemo2Keb0TCijbBo8eLFMQ5-6z6E1oO0Km3cr_9vYyB8Ii3CvG3bEAOOqjIkflAU0g/exec';
 const LIFF_ID = '2008179727-z9Lk8hBd';
 // ================
-let CFG = { lineId: '@hve7726v', items: ['赤/フルボトル','白/フルボトル','赤/ハーフボトル','白/ハーフボトル','ロゼ/ハーフボトル'], maxEach: 6, monthsAhead: 2 };
+let CFG = { lineId: '@hve7726v', items: ['赤/フルボトル','白/フルボトル','赤/ハーフボトル','白/ハーフボトル','ロゼ/ハーフボトル'], prices: [3500,3500,2500,2500,2500], maxEach: 6, monthsAhead: 2 };
+const yen = n => n.toLocaleString('ja-JP') + '円';
 let pickedTime = '';
 let lineName = '', liffReady = false, sent = false;
 const W = ['日','月','火','水','木','金','土'];
@@ -158,10 +161,10 @@ function openSheet(k){
   CFG.items.forEach((it, i) => {
     let o = '';
     for (let q = 0; q <= CFG.maxEach; q++) o += `<option value="${q}">${q}本</option>`;
-    wh += `<div class="wine"><span>${it}</span><select data-i="${i}" aria-label="${it}の本数">${o}</select></div>`;
+    wh += `<div class="wine"><span>${it}<small>${yen(CFG.prices[i])}（税込）</small></span><select data-i="${i}" aria-label="${it}の本数">${o}</select></div>`;
   });
   $('wines').innerHTML = wh;
-  $('total').textContent = '合計 0本';
+  $('total').textContent = '合計 0本　0円（税込）';
   pickedTime = '';
   $('times').innerHTML = (picked.times || []).map(t => `<button type="button" class="tbtn" data-t="${t}">${t}</button>`).join('');
   if (!$('name').value && lineName) $('name').value = lineName;
@@ -184,7 +187,7 @@ $('form').addEventListener('submit', e => {
     .then(res => res.json())
     .then(r => {
       if (!r.ok){ $('err').textContent = r.msg; $('err').hidden = false; $('send').disabled = false; $('send').textContent = 'この内容で予約する'; load(); return; }
-      const msg = `【ワイン受取予約】\nお名前：${r.name}\n受け取り日：${fmt(r.date)}\n時間：${r.time}\n${r.lines.join('\n')}\n合計：${r.total}本\n備考：${r.note || 'なし'}`;
+      const msg = `【ワイン受取予約】\nお名前：${r.name}\n受け取り日：${fmt(r.date)}\n時間：${r.time}\n${r.lines.join('\n')}\n合計：${r.total}本 ${yen(r.amount)}（税込）\n備考：${r.note || 'なし'}`;
       const id = CFG.lineId.startsWith('@') ? CFG.lineId : '@' + CFG.lineId;
       // 予約内容をLINEのトークへ自動で送る（お店への通知）。送れなかったときは、ボタンで送れるようにする
       sent = false;
@@ -209,8 +212,10 @@ $('next').addEventListener('click', () => { view = new Date(view.getFullYear(), 
 document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', shut));
 $('veil').addEventListener('click', e => { if (e.target.id === 'veil') shut(); });
 $('wines').addEventListener('change', () => {
-  const t = [...document.querySelectorAll('#wines select')].reduce((s, x) => s + Number(x.value), 0);
-  $('total').textContent = `合計 ${t}本`;
+  const sel = [...document.querySelectorAll('#wines select')];
+  const t = sel.reduce((s, x) => s + Number(x.value), 0);
+  const a = sel.reduce((s, x, i) => s + Number(x.value) * CFG.prices[i], 0);
+  $('total').textContent = `合計 ${t}本　${yen(a)}（税込）`;
 });
 $('times').addEventListener('click', e => {
   const b = e.target.closest('.tbtn'); if (!b) return;
