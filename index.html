@@ -176,7 +176,13 @@ $('form').addEventListener('submit', e => {
     .then(res => res.json())
     .then(r => {
       if (!r.ok){ $('err').textContent = r.msg; $('err').hidden = false; $('send').disabled = false; $('send').textContent = 'この内容で予約する'; load(); return; }
-      const msg = ['【食事の予約】', r.name, fmt(r.date), r.time, `${r.people}名`, r.note].filter(Boolean).join('\n') + '\n\n＊キャンセル、変更の際はチャットからお知らせください';
+      const [yy, mm, dd] = r.date.split('-').map(Number);
+      const day = `${mm}月${dd}日（${W[new Date(yy, mm-1, dd).getDay()]}）`;
+      const msg = [
+        ['【食事の予約】', `${r.name} 様`, `${day} ${r.time}〜　${r.people}名`],
+        r.note ? [r.note] : [],
+        ['＊キャンセル、変更の際はチャットからお知らせください']
+      ].filter(x => x.length).map(x => x.join('\n')).join('\n\n');
       const id = CFG.lineId.startsWith('@') ? CFG.lineId : '@' + CFG.lineId;
       // 予約内容をLINEのトークへ自動で送る（お店への通知）。送れなかったときは、ボタンで送れるようにする
       sent = false;
