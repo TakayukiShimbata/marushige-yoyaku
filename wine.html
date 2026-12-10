@@ -191,7 +191,7 @@ $('form').addEventListener('submit', e => {
       const day = `${mm}月${dd}日（${W[new Date(yy, mm-1, dd).getDay()]}）`;
       const wl = qty.map((n, i) => n ? `${CFG.items[i].replace('/', ' ')} × ${n}` : '').filter(Boolean);
       const msg = [
-        ['ワインの受取予約を承りました', `${day} ${r.time} 受取`],
+        ['ご予約ありがとうございます', `${day} ${r.time} 受取`],
         [...wl, `計${r.total}本　${yen(r.amount)}（税込）`],
         r.note ? [r.note] : [],
         ['＊キャンセル、変更の際はチャットからお知らせください']
