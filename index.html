@@ -179,7 +179,7 @@ $('form').addEventListener('submit', e => {
       const [yy, mm, dd] = r.date.split('-').map(Number);
       const day = `${mm}月${dd}日（${W[new Date(yy, mm-1, dd).getDay()]}）`;
       const msg = [
-        ['【食事の予約】', `${day} ${r.time}〜　${r.people}名`],
+        ['食事の予約を承りました', `${day} ${r.time}〜　${r.people}名`],
         r.note ? [r.note] : [],
         ['＊キャンセル、変更の際はチャットからお知らせください']
       ].filter(x => x.length).map(x => x.join('\n')).join('\n\n');
