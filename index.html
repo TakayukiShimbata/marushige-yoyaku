@@ -176,7 +176,7 @@ $('form').addEventListener('submit', e => {
     .then(res => res.json())
     .then(r => {
       if (!r.ok){ $('err').textContent = r.msg; $('err').hidden = false; $('send').disabled = false; $('send').textContent = 'この内容で予約する'; load(); return; }
-      const msg = `【Web予約しました】\nお名前：${r.name}\n日付：${fmt(r.date)}\n時間：${r.time}\n人数：${r.people}名\n備考：${r.note || 'なし'}`;
+      const msg = `【食事の予約】\nお名前：${r.name}\n日付：${fmt(r.date)}\n時間：${r.time}\n人数：${r.people}名\n備考：${r.note || 'なし'}`;
       const id = CFG.lineId.startsWith('@') ? CFG.lineId : '@' + CFG.lineId;
       // 予約内容をLINEのトークへ自動で送る（お店への通知）。送れなかったときは、ボタンで送れるようにする
       sent = false;
