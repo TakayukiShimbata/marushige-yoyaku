@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>フランス料理まるしげ 公式LINE</title>
+<style>
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;background:#140b0e;color:#f3e9ec;text-align:center;padding:60px 20px}
+a{color:#06c755;font-weight:700}
+</style>
+</head>
+<body>
+<p>公式LINEへ移動しています…</p>
+<p><a id="go" href="https://line.me/R/ti/p/@hve7726v">開かない場合はこちら</a></p>
+<script>
+// 使い方：go.html?s=insta のように、経路ごとに s= を変えたリンクを貼る
+const API = 'https://script.google.com/macros/s/AKfycbzcCemo2Keb0TCijbBo8eLFMQ5-6z6E1oO0Km3cr_9vYyB8Ii3CvG3bEAOOqjIkflAU0g/exec';
+const DEFAULT = 'https://line.me/R/ti/p/@hve7726v';
+// 経路ごとの行き先（LINEで作った経路用URLがあればそれを使う）
+const DEST = {
+  insta: 'https://lin.ee/nmOHiPx'
+};
+const s = (new URLSearchParams(location.search).get('s') || 'other').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 20) || 'other';
+const to = DEST[s] || DEFAULT;
+document.getElementById('go').href = to;
+// 記録はページを移動しても裏で送られるので、待たずにすぐLINEへ飛ぶ
+try {
+  const body = JSON.stringify({ type: 'hit', s: s });
+  if (!(navigator.sendBeacon && navigator.sendBeacon(API, new Blob([body], { type: 'text/plain' })))) {
+    fetch(API + '?action=hit&s=' + encodeURIComponent(s), { mode: 'no-cors', keepalive: true });
+  }
+} catch (e) {}
+location.replace(to);
+</script>
+</body>
+</html>
