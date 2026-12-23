@@ -24,7 +24,8 @@ const DEST = {
   insta: SNS,
   facebook: SNS,
   youtube: SNS,
-  tiktok: SNS
+  tiktok: SNS,
+  hp: 'https://lin.ee/848FABY'
 };
 const s = (new URLSearchParams(location.search).get('s') || 'other').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 20) || 'other';
 const to = DEST[s] || DEFAULT;
