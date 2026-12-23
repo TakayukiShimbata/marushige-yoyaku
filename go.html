@@ -18,8 +18,13 @@ a{color:#06c755;font-weight:700}
 const API = 'https://script.google.com/macros/s/AKfycbzcCemo2Keb0TCijbBo8eLFMQ5-6z6E1oO0Km3cr_9vYyB8Ii3CvG3bEAOOqjIkflAU0g/exec';
 const DEFAULT = 'https://line.me/R/ti/p/@hve7726v';
 // 経路ごとの行き先（LINEで作った経路用URLがあればそれを使う）
+// SNSはLINE側の「各種SNS」経路のURLへ
+const SNS = 'https://lin.ee/nmOHiPx';
 const DEST = {
-  insta: 'https://lin.ee/nmOHiPx'
+  insta: SNS,
+  facebook: SNS,
+  youtube: SNS,
+  tiktok: SNS
 };
 const s = (new URLSearchParams(location.search).get('s') || 'other').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 20) || 'other';
 const to = DEST[s] || DEFAULT;
