@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>公式LINE 流入数｜まるしげ</title>
+<style>
+:root{--bg:#140b0e;--card:#1e1216;--text:#f3e9ec;--sub:#b9a4ab;--rule:#3a2830;--wine:#c96b7e;--green:#06c755}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;background:var(--bg);color:var(--text)}
+.wrap{max-width:520px;margin:0 auto;padding:16px}
+h1{font-size:20px;margin:6px 0 2px;text-align:center}
+.note{font-size:12px;color:var(--sub);text-align:center;margin:0 0 14px}
+.nav{display:flex;align-items:center;justify-content:space-between;margin:10px 0}
+.nav button{width:40px;height:40px;border-radius:20px;border:1px solid var(--rule);background:var(--card);color:var(--text);font-size:18px}
+.nav b{font-size:18px}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:6px 14px;margin-bottom:14px}
+.row{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--rule)}
+.row:last-child{border-bottom:0}
+.name{font-size:15px}
+.num{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
+.bar{grid-column:1/3;height:6px;border-radius:3px;background:var(--rule);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--wine)}
+.total .name,.total .num{color:var(--green)}
+h2{font-size:14px;color:var(--sub);margin:18px 0 6px}
+.links .row{grid-template-columns:auto 1fr}
+.links code{font-size:12px;word-break:break-all;color:var(--sub)}
+.empty{color:var(--sub);text-align:center;padding:18px 0;font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>公式LINE 流入数</h1>
+  <p class="note">専用リンクが押された回数（友だち追加の人数とは少し違います）</p>
+
+  <div class="nav"><button id="prev">‹</button><b id="ttl"></b><button id="next">›</button></div>
+  <div class="card" id="month"><div class="empty">読み込み中…</div></div>
+
+  <h2>これまでの合計</h2>
+  <div class="card" id="all"></div>
+
+  <h2>貼るリンク</h2>
+  <div class="card links" id="links"></div>
+</div>
+<script>
+const API = 'https://script.google.com/macros/s/AKfycbzcCemo2Keb0TCijbBo8eLFMQ5-6z6E1oO0Km3cr_9vYyB8Ii3CvG3bEAOOqjIkflAU0g/exec';
+const BASE = 'https://takayukishimbata.github.io/marushige-yoyaku/go.html?s=';
+// 経路の表示名（s= の値 → 名前）。増やすときはここに足す
+const NAMES = { insta: 'インスタ', hp: 'ホームページ', other: 'その他' };
+const name = s => NAMES[s] || s;
+const $ = id => document.getElementById(id);
+let rows = [];
+const now = new Date();
+let view = new Date(now.getFullYear(), now.getMonth(), 1);
+
+function table(list) {
+  const sum = {};
+  list.forEach(r => { sum[r.src] = (sum[r.src] || 0) + r.count; });
+  const keys = Object.keys(sum).sort((a, b) => sum[b] - sum[a]);
+  if (!keys.length) return '<div class="empty">まだありません</div>';
+  const total = keys.reduce((t, k) => t + sum[k], 0);
+  const max = Math.max(...keys.map(k => sum[k]));
+  return keys.map(k => `<div class="row"><span class="name">${name(k)}</span><span class="num">${sum[k]}</span><div class="bar"><i style="width:${sum[k] / max * 100}%"></i></div></div>`).join('')
+    + `<div class="row total"><span class="name">合計</span><span class="num">${total}</span></div>`;
+}
+function render() {
+  const y = view.getFullYear(), m = view.getMonth() + 1;
+  const pre = `${y}-${String(m).padStart(2, '0')}-`;
+  $('ttl').textContent = `${y}年${m}月`;
+  $('month').innerHTML = table(rows.filter(r => r.date.startsWith(pre)));
+  $('all').innerHTML = table(rows);
+}
+$('prev').onclick = () => { view = new Date(view.getFullYear(), view.getMonth() - 1, 1); render(); };
+$('next').onclick = () => { view = new Date(view.getFullYear(), view.getMonth() + 1, 1); render(); };
+$('links').innerHTML = Object.keys(NAMES).filter(k => k !== 'other').map(k => `<div class="row"><span class="name">${name(k)}</span><code>${BASE}${k}</code></div>`).join('');
+fetch(API + '?action=stats').then(r => r.json()).then(d => { rows = d.rows || []; render(); })
+  .catch(() => { $('month').innerHTML = '<div class="empty">読み込めませんでした</div>'; });
+</script>
+</body>
+</html>
