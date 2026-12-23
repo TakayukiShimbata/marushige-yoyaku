@@ -39,6 +39,9 @@ h2{font-size:14px;color:var(--sub);margin:18px 0 6px}
   <div class="nav"><button id="prev">‹</button><b id="ttl"></b><button id="next">›</button></div>
   <div class="card" id="month"><div class="empty">読み込み中…</div></div>
 
+  <h2 id="dttl">日ごと</h2>
+  <div class="card" id="days"></div>
+
   <h2>これまでの合計</h2>
   <div class="card" id="all"></div>
 
@@ -73,7 +76,19 @@ function render() {
   const y = view.getFullYear(), m = view.getMonth() + 1;
   const pre = `${y}-${String(m).padStart(2, '0')}-`;
   $('ttl').textContent = `${y}年${m}月`;
-  $('month').innerHTML = table(rows.filter(r => r.date.startsWith(pre)));
+  const mrows = rows.filter(r => r.date.startsWith(pre));
+  $('month').innerHTML = table(mrows);
+  $('dttl').textContent = `日ごと（${m}月）`;
+  const day = {};
+  mrows.forEach(r => { (day[r.date] = day[r.date] || {})[r.src] = (day[r.date][r.src] || 0) + r.count; });
+  const W = '日月火水木金土';
+  const dk = Object.keys(day).sort().reverse();
+  $('days').innerHTML = dk.length ? dk.map(k => {
+    const s = day[k], tot = Object.values(s).reduce((a, b) => a + b, 0);
+    const det = Object.keys(s).sort((a, b) => s[b] - s[a]).map(x => `${name(x)} ${s[x]}`).join('・');
+    const [yy, mm, dd] = k.split('-').map(Number);
+    return `<div class="row"><span class="name">${mm}月${dd}日（${W[new Date(yy, mm - 1, dd).getDay()]}）</span><span class="num">${tot}</span><div class="sub">${det}</div></div>`;
+  }).join('') : '<div class="empty">まだありません</div>';
   $('all').innerHTML = table(rows);
   const mon = {};
   rows.forEach(r => { const k = r.date.slice(0, 7); (mon[k] = mon[k] || {})[r.src] = (mon[k][r.src] || 0) + r.count; });
