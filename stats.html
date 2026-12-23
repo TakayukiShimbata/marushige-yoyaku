@@ -27,6 +27,8 @@ h2{font-size:14px;color:var(--sub);margin:18px 0 6px}
 .links .row{grid-template-columns:auto 1fr}
 .links code{font-size:12px;word-break:break-all;color:var(--sub)}
 .empty{color:var(--sub);text-align:center;padding:18px 0;font-size:14px}
+.hist .row{cursor:pointer}
+.sub{grid-column:1/3;font-size:12px;color:var(--sub)}
 </style>
 </head>
 <body>
@@ -40,6 +42,9 @@ h2{font-size:14px;color:var(--sub);margin:18px 0 6px}
   <h2>これまでの合計</h2>
   <div class="card" id="all"></div>
 
+  <h2>月ごとの推移</h2>
+  <div class="card" id="hist"></div>
+
   <h2>貼るリンク</h2>
   <div class="card links" id="links"></div>
 </div>
@@ -47,7 +52,7 @@ h2{font-size:14px;color:var(--sub);margin:18px 0 6px}
 const API = 'https://script.google.com/macros/s/AKfycbzcCemo2Keb0TCijbBo8eLFMQ5-6z6E1oO0Km3cr_9vYyB8Ii3CvG3bEAOOqjIkflAU0g/exec';
 const BASE = 'https://takayukishimbata.github.io/marushige-yoyaku/go.html?s=';
 // 経路の表示名（s= の値 → 名前）。増やすときはここに足す
-const NAMES = { insta: 'インスタ', hp: 'ホームページ', other: 'その他' };
+const NAMES = { insta: 'インスタ', hp: 'ホームページ', facebook: 'フェイスブック', youtube: 'ユーチューブ', tiktok: 'ティックトック', other: 'その他' };
 const name = s => NAMES[s] || s;
 const $ = id => document.getElementById(id);
 let rows = [];
@@ -70,6 +75,17 @@ function render() {
   $('ttl').textContent = `${y}年${m}月`;
   $('month').innerHTML = table(rows.filter(r => r.date.startsWith(pre)));
   $('all').innerHTML = table(rows);
+  const mon = {};
+  rows.forEach(r => { const k = r.date.slice(0, 7); (mon[k] = mon[k] || {})[r.src] = (mon[k][r.src] || 0) + r.count; });
+  const ks = Object.keys(mon).sort().reverse();
+  $('hist').className = 'card hist';
+  $('hist').innerHTML = ks.length ? ks.map(k => {
+    const s = mon[k], tot = Object.values(s).reduce((a, b) => a + b, 0);
+    const det = Object.keys(s).sort((a, b) => s[b] - s[a]).map(x => `${name(x)} ${s[x]}`).join('・');
+    const [yy, mm] = k.split('-');
+    return `<div class="row" data-m="${k}"><span class="name">${yy}年${Number(mm)}月</span><span class="num">${tot}</span><div class="sub">${det}</div></div>`;
+  }).join('') : '<div class="empty">まだありません</div>';
+  document.querySelectorAll('#hist .row').forEach(el => el.onclick = () => { const [yy, mm] = el.dataset.m.split('-').map(Number); view = new Date(yy, mm - 1, 1); render(); scrollTo(0, 0); });
 }
 $('prev').onclick = () => { view = new Date(view.getFullYear(), view.getMonth() - 1, 1); render(); };
 $('next').onclick = () => { view = new Date(view.getFullYear(), view.getMonth() + 1, 1); render(); };
