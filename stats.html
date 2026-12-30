@@ -55,7 +55,7 @@ h2{font-size:14px;color:var(--sub);margin:18px 0 6px}
 const API = 'https://script.google.com/macros/s/AKfycbzcCemo2Keb0TCijbBo8eLFMQ5-6z6E1oO0Km3cr_9vYyB8Ii3CvG3bEAOOqjIkflAU0g/exec';
 const BASE = 'https://takayukishimbata.github.io/marushige-yoyaku/go.html?s=';
 // 経路の表示名（s= の値 → 名前）。増やすときはここに足す
-const NAMES = { insta: 'インスタ', hp: 'ホームページ', facebook: 'フェイスブック', youtube: 'ユーチューブ', tiktok: 'ティックトック', other: 'その他' };
+const NAMES = { insta: 'インスタ', hp: 'ホームページ', facebook: 'フェイスブック', youtube: 'ユーチューブ', tiktok: 'ティックトック', ec: 'ワインEC', other: 'その他' };
 const name = s => NAMES[s] || s;
 const $ = id => document.getElementById(id);
 let rows = [];
